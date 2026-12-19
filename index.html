@@ -33,6 +33,7 @@
 {"@type":"Question","name":"何人まで参加できますか？","acceptedAnswer":{"@type":"Answer","text":"2人から24人まで。「＋ 追加」と「×」で自由に増減できます。"}},
 {"@type":"Question","name":"入力した名前はどこかに送信されますか？","acceptedAnswer":{"@type":"Answer","text":"送信されません。次回のためにお使いのブラウザの中にだけ保存されます。"}},
 {"@type":"Question","name":"順番を決めることはできますか？","acceptedAnswer":{"@type":"Answer","text":"「順番決め」をオンにすると、当たった人を外しながら回し続け、最後まで順位を決められます。"}},
+{"@type":"Question","name":"名前の一覧の画像から入力できますか？","acceptedAnswer":{"@type":"Answer","text":"「画像から」を押すか、スクリーンショットを貼り付けると、写っている名前を読み取ります。読み取りはブラウザの中だけで行い、画像は送信されません。"}},
 {"@type":"Question","name":"結果が出るまでの時間を短くできますか？","acceptedAnswer":{"@type":"Answer","text":"回っている間に表示される「スキップ」を押すと、すぐに結果へ進めます。"}}]}</script>
 <script>
 /* アクセス解析：Google Analytics 4 の測定ID（G-XXXXXXX）を入れると有効になります */
@@ -138,8 +139,9 @@ body.playing .panel{transform:translate(calc(100% + 80px),-50%);opacity:0;pointe
 .ph h2 small{margin-left:10px;font:400 12px "Zen Kaku Gothic New";font-style:normal;color:var(--mute);letter-spacing:.14em}
 .list{max-height:calc(100svh - 360px);overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
 .pa{display:flex;gap:16px}
-#shareList,#clear{min-height:44px;padding:0 2px;border:0;background:none;color:var(--mute);font-size:12px;letter-spacing:.2em;cursor:pointer;transition:color .3s}
-#shareList:hover,#clear:hover{color:var(--ink)}
+#ocrBtn,#shareList,#clear{min-height:44px;padding:0 2px;border:0;background:none;color:var(--mute);font-size:12px;letter-spacing:.2em;cursor:pointer;transition:color .3s}
+#ocrBtn:hover,#shareList:hover,#clear:hover{color:var(--ink)}
+.pa{gap:14px!important}
 #names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
 .row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair);transition:border-color .4s var(--ease)}
 .row:focus-within{border-color:var(--ink)}
@@ -180,7 +182,7 @@ footer{padding:22px 20px 30px;text-align:center;color:var(--mute);font-size:11px
 footer b{font:500 12px "Cormorant Garamond",serif;letter-spacing:.3em;color:var(--ink);margin-right:10px}
 </style>
 <aside class="panel" aria-label="参加者">
-  <div class="ph"><h2>Players<small id="count"></small></h2><span class="pa"><button id="shareList" type="button">共有</button><button id="clear" type="button">クリア</button></span></div>
+  <div class="ph"><h2>Players<small id="count"></small></h2><span class="pa"><button id="ocrBtn" type="button">画像から</button><input type="file" id="ocrFile" accept="image/*" hidden><button id="shareList" type="button">共有</button><button id="clear" type="button">クリア</button></span></div>
   <div class="list"><div id="names"></div><button id="add" type="button">＋ 追加</button></div>
   <label class="mode"><span>順番決め<small>当たった人を外して順位をつける</small></span><input type="checkbox" id="order" role="switch"><i></i></label>
   <button id="go" aria-label="スタート">START</button>
@@ -226,11 +228,46 @@ footer nav a:hover{color:var(--ink)}
     <details><summary>入力した名前はどこかに送信されますか？</summary><p>送信されません。次回のためにお使いのブラウザの中にだけ保存されます。</p></details>
     <details><summary>順番を決めることはできますか？</summary><p>「順番決め」をオンにすると、当たった人を外しながら回し続け、最後まで順位を決められます。</p></details>
     <details><summary>結果が出るまでの時間を短くできますか？</summary><p>回っている間に表示される「スキップ」を押すと、すぐに結果へ進めます。</p></details>
+    <details><summary>名前の一覧の画像から入力できますか？</summary><p>参加者欄の「画像から」を押すか、スクリーンショットを貼り付け・ドラッグすると、写っている名前を読み取ります。読み取りはお使いのブラウザの中だけで行い、画像はどこにも送信されません。読み間違いは確認画面で直せます。</p></details>
     <details><summary>同じメンバーを友達にも送りたい</summary><p>参加者欄の「共有」を押すと、名前入りのURLがコピーされます。開いた人の画面に同じメンバーが入ります。</p></details>
   </div>
 </section>
 <footer><nav><a href="about.html">運営者情報</a><a href="privacy.html">プライバシーポリシー</a></nav><b>ROULETTE NOIR</b>金銭を賭ける目的のサイトではありません</footer>
 <div id="toast" role="status" aria-live="polite"></div>
+<style>
+#ocr{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .5s var(--ease),visibility .5s}
+#ocr.on{opacity:1;visibility:visible}
+#ocr .box{width:min(520px,100%);max-height:calc(100svh - 32px);display:flex;flex-direction:column;background:#0b0b0b;border:1px solid var(--hair2);transform:translateY(12px);transition:transform .6s var(--ease)}
+#ocr.on .box{transform:none}
+#ocr header{display:flex;align-items:baseline;justify-content:space-between;padding:22px 24px 14px;border-bottom:1px solid var(--hair)}
+#ocr h2{margin:0;font:500 italic 24px/1 "Cormorant Garamond",serif}
+#ocr h2 small{margin-left:10px;font:400 12px "Zen Kaku Gothic New";font-style:normal;color:var(--mute);letter-spacing:.14em}
+#ocr .x{width:44px;height:44px;margin:-12px -12px 0 0;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}
+#ocr .body{overflow:auto;padding:16px 24px}
+#ocrImg{display:block;max-width:100%;max-height:200px;margin:0 auto 14px;border:1px solid var(--hair)}
+#ocrProg{padding:26px 0 30px;text-align:center;color:var(--mute);font-size:13px;letter-spacing:.12em}
+#ocrProg i{display:block;height:1px;margin:16px auto 0;width:220px;background:var(--hair);position:relative}
+#ocrProg i b{position:absolute;inset:0 auto 0 0;width:0;background:var(--brass);transition:width .3s}
+#ocrList{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+#ocrList label{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair)}
+#ocrList input[type=checkbox]{width:18px;height:18px;flex:none;accent-color:#efe8da}
+#ocrList input[type=text]{width:100%;min-height:44px;border:0;background:none;font-size:16px;outline:none}
+#ocrList label:has(input[type=checkbox]:not(:checked)) input[type=text]{color:var(--mute);text-decoration:line-through}
+#ocrNote{margin:14px 0 0;color:var(--mute);font-size:12px;letter-spacing:.06em}
+#ocr footer{display:flex;gap:10px;flex-wrap:wrap;padding:16px 24px 22px;border-top:1px solid var(--hair)}
+#ocr footer .btn{flex:1}
+#ocrApply{background:var(--ink);color:var(--bg)}
+#ocr footer[hidden]{display:none}
+body.drag .panel{outline:1px dashed var(--brass);outline-offset:6px}
+@media(max-width:480px){#ocrList{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="ocr" role="dialog" aria-modal="true" aria-labelledby="ocrT"><div class="box">
+  <header><h2 id="ocrT">From image<small>画像から読み取り</small></h2><button class="x" id="ocrX" aria-label="閉じる">×</button></header>
+  <div class="body"><img id="ocrImg" alt="読み込んだ画像">
+    <div id="ocrProg"><span id="ocrMsg">準備しています…</span><i><b id="ocrBar"></b></i></div>
+    <div id="ocrList"></div><p id="ocrNote" hidden>チェックした名前が入ります。タップして直せます。</p></div>
+  <footer id="ocrFoot" hidden><button class="btn" id="ocrApply">置き換える</button><button class="btn" id="ocrAdd">後ろに追加</button></footer>
+</div></div>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -843,6 +880,90 @@ function setShare(text){const u=baseURL();
 $('shareList').addEventListener('click',async()=>{const u=baseURL()+'?n='+S.names.map(x=>encodeURIComponent(x.trim())).join(',');
   try{await navigator.clipboard.writeText(u);toast('メンバー入りのURLをコピーしました')}catch(e){if(navigator.share)navigator.share({title:'ROULETTE NOIR',url:u}).catch(()=>{});else toast('コピーできませんでした')}});
 $('close').addEventListener('click',()=>{$('win').classList.remove('on');$('nm0').focus({preventScroll:true})});
+
+/* ============ 8. 画像から名前を読み取る（ブラウザ内で文字認識。画像は送信しない） ============ */
+let tessP=null,ocrBusy=false;
+const loadTess=()=>tessP||(tessP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.appendChild(sc)}));
+const loadImg=f=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f)});
+// 拡大して白黒をはっきりさせる（暗い背景なら反転）
+function prepCanvas(img,crop,targetW,maxScale,mode='stretch'){
+  const W=img.naturalWidth-crop,H=img.naturalHeight,sc=clamp(targetW/W,.4,maxScale);
+  const c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,crop,0,W,H,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height),a=d.data;let sum=0;
+  for(let i=0;i<a.length;i+=4)sum+=a[i]*.299+a[i+1]*.587+a[i+2]*.114;
+  const inv=sum/(a.length/4)<128,L=new Uint8ClampedArray(a.length/4),hist=new Uint32Array(256);
+  for(let i=0,j=0;i<a.length;i+=4,j++){let v=a[i]*.299+a[i+1]*.587+a[i+2]*.114;if(inv)v=255-v;L[j]=v;hist[L[j]]++}
+  const pct=q=>{let n=0,t=L.length*q;for(let v=0;v<256;v++){n+=hist[v];if(n>=t)return v}return 255};
+  // stretch：濃淡を残してコントラストを広げる／bin：白黒にはっきり分ける（太字や選択中の行に強い）
+  const lo=pct(.02),hi=Math.max(lo+1,pct(.6));
+  for(let i=0,j=0;i<a.length;i+=4,j++){const v=mode==='bin'?(L[j]<165?0:255):255*Math.pow(clamp((L[j]-lo)/(hi-lo),0,1),1.8);a[i]=a[i+1]=a[i+2]=v}
+  x.putImageData(d,0,0);return {c,sc};
+}
+const CJK=/[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f]/;
+const UIW=/チャンネル|ステータス|設定|ライブ|配信中|オンライン|オフライン|メンバー|LIVE|Online|Offline|Members?/i;
+function cleanLines(lines){
+  const out=[];
+  for(const l of lines){
+    const raw=l.text.trim();if(!raw)continue;
+    if(/\d{1,2}[:：]\d{2}/.test(raw)||/\d{5,}/.test(raw)||UIW.test(raw))continue;
+    const ws=l.words.filter(w=>w.confidence>=60).map(w=>w.text.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')).filter(t=>t&&!/^\d+$/.test(t));
+    let name='';for(const t of ws){if(!name)name=t;else name+=(CJK.test(name.slice(-1))||CJK.test(t[0]))?t:' '+t}
+    name=name.trim();
+    if(!name||(name.length<2&&!CJK.test(name)))continue;
+    out.push({n:name.slice(0,12),ok:l.confidence>=65});
+  }
+  const seen=new Set();return out.filter(o=>!seen.has(o.n)&&seen.add(o.n));
+}
+async function readNames(file,prog){
+  const T=await loadTess(),img=await loadImg(file);$('ocrImg').src=img.src;
+  let stage=0;const w=await T.createWorker(['jpn','eng'],1,{...(window.__TESS||{}),logger:m=>{if(m.status==='recognizing text')prog(stage?'名前を読み取っています…':'画像を調べています…',.25+.25*stage+m.progress*.25);else if(/load/.test(m.status))prog('準備しています…（初回のみ少し時間がかかります）',m.progress*.25)}});
+  try{
+    // 1回目：アイコン列の位置を探す
+    const p1=prepCanvas(img,0,900,2),d1=(await w.recognize(p1.c)).data;
+    const xs=[];for(const l of d1.lines){const g=l.words.find(x=>x.confidence>=75&&(CJK.test(x.text)||/\p{L}{2,}/u.test(x.text)));if(g)xs.push(g.bbox.x0/p1.sc)}
+    let crop=0;if(xs.length>=3){let best=[];for(const x of xs){const c=xs.filter(y=>Math.abs(y-x)<=8);if(c.length>best.length)best=c}
+      const m=Math.min(...best);if(best.length>=3&&m>img.naturalWidth*.06)crop=Math.max(0,Math.round(m-5))}
+    // 2回目：アイコンを切り落として細かく読む
+    // 2回目・3回目：アイコンを切り落とし、2種類の下処理で読んで、行ごとに確かなほうを採用
+    stage=1;const pa=prepCanvas(img,crop,1600,4,'stretch'),da=(await w.recognize(pa.c)).data;
+    stage=2;const pb=prepCanvas(img,crop,1600,4,'bin'),db=(await w.recognize(pb.c)).data;
+    const tag=(d,sc)=>d.lines.map(l=>({...l,cy:(l.bbox.y0+l.bbox.y1)/2/sc,h:(l.bbox.y1-l.bbox.y0)/sc}));
+    const A1=tag(da,pa.sc),B1=tag(db,pb.sc),merged=[...A1];
+    for(const b of B1){const k=merged.findIndex(a=>Math.abs(a.cy-b.cy)<Math.max(a.h,b.h)*.6);if(k<0)merged.push(b);else if(b.confidence>merged[k].confidence)merged[k]=b}
+    merged.sort((p,q)=>p.cy-q.cy);
+    return cleanLines(merged);
+  }finally{await w.terminate()}
+}
+function ocrOpen(file){
+  if(ocrBusy||busy||!file||!/^image\//.test(file.type))return;ocrBusy=true;
+  $('ocrList').innerHTML='';$('ocrFoot').hidden=true;$('ocrNote').hidden=true;$('ocrProg').hidden=false;$('ocrBar').style.width='0';$('ocrMsg').textContent='準備しています…';$('ocrImg').removeAttribute('src');
+  $('ocr').classList.add('on');
+  readNames(file,(m,p)=>{$('ocrMsg').textContent=m+' '+Math.round(p*100)+'%';$('ocrBar').style.width=Math.round(p*100)+'%'}).then(list=>{
+    $('ocrProg').hidden=true;
+    if(!list.length){$('ocrProg').hidden=false;$('ocrMsg').textContent='名前を見つけられませんでした。文字が大きく写った画像でお試しください。';$('ocrBar').style.width='0';return}
+    $('ocrList').innerHTML=list.map((o,i)=>`<label><input type="checkbox" ${o.ok?'checked':''} aria-label="${i+1}件目を使う"><input type="text" maxlength="12" aria-label="${i+1}件目の名前"></label>`).join('');
+    [...$('ocrList').querySelectorAll('input[type=text]')].forEach((el,i)=>el.value=list[i].n);
+    $('ocrNote').hidden=false;$('ocrFoot').hidden=false;ocrCount();
+  }).catch(()=>{$('ocrMsg').textContent='読み取りに失敗しました。通信環境を確かめて、もう一度お試しください。'}).finally(()=>{ocrBusy=false});
+}
+function ocrPicked(){return [...$('ocrList').querySelectorAll('label')].filter(l=>l.querySelector('input[type=checkbox]').checked).map(l=>l.querySelector('input[type=text]').value.trim()).filter(Boolean)}
+function ocrCount(){const k=ocrPicked().length;$('ocrApply').textContent=`${k}名で置き換える`;$('ocrApply').disabled=k<MIN;$('ocrAdd').disabled=!k||S.names.length>=MAX}
+const ocrClose=()=>{$('ocr').classList.remove('on')};
+$('ocrList').addEventListener('input',ocrCount);$('ocrList').addEventListener('change',ocrCount);
+$('ocrX').addEventListener('click',ocrClose);$('ocr').addEventListener('click',e=>{if(e.target.id==='ocr')ocrClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ocr').classList.contains('on'))ocrClose()});
+$('ocrApply').addEventListener('click',()=>{const a=ocrPicked().slice(0,MAX);if(a.length<MIN)return;S.names=a;changed();ocrClose();toast(`${a.length}名を入れました`)});
+$('ocrAdd').addEventListener('click',()=>{const keep=S.names.filter(x=>x.trim()),a=[...keep,...ocrPicked()].slice(0,MAX);S.names=a.length>=MIN?a:[...a,''].slice(0,Math.max(MIN,a.length));changed();ocrClose();toast('後ろに追加しました')});
+$('ocrBtn').addEventListener('click',()=>{if(!busy)$('ocrFile').click()});
+$('ocrFile').addEventListener('change',e=>{ocrOpen(e.target.files[0]);e.target.value=''});
+// 画像の貼り付け・ドラッグ＆ドロップでも読み取れる
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData?.items||[])].find(x=>x.type.startsWith('image/'));if(it){e.preventDefault();ocrOpen(it.getAsFile())}});
+let dragN=0;
+document.addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){dragN++;document.body.classList.add('drag')}});
+document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;document.body.classList.remove('drag')}});
+document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{const f=[...(e.dataTransfer?.files||[])].find(x=>x.type.startsWith('image/'));dragN=0;document.body.classList.remove('drag');if(f){e.preventDefault();ocrOpen(f)}});
 
 function start(d){
   if(!d||!d.names){try{d=JSON.parse(localStorage.getItem('casinoroulette')||'null')}catch(e){d=null}}
