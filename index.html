@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROULETTE NOIR｜3Dルーレット抽選</title>
+<meta name="claude:search" content="ROULETTE NOIR（ルーレット・ノワール）は、名前を入れてスタートを押すだけの3Dルーレット抽選サイト。黒い空間にスポットライトで浮かぶ、寄木と真鍮で飾られた木製ルーレット盤をボールが周回し、何度もじらしてから1人を選びます。ハイブランドのような余白の多いモノトーンのデザイン。抽選ツール、名前ルーレット。">
+<meta name="description" content="名前を入れてスタートを押すだけ。本格3Dのカジノルーレットが、何度もじらしてから1人を選びます。飲み会や罰ゲーム、順番決めに。無料・登録不要。">
+<meta name="theme-color" content="#070707">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ROULETTE NOIR">
+<meta property="og:title" content="ROULETTE NOIR｜3Dルーレット抽選">
+<meta property="og:description" content="名前を入れてスタートを押すだけ。本格3Dのカジノルーレットが、何度もじらしてから1人を選びます。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://wwwnd.github.io/roulette-noir/">
+<link rel="canonical" href="https://wwwnd.github.io/roulette-noir/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ROULETTE NOIR｜3Dルーレット抽選">
+<meta name="twitter:description" content="名前を入れてスタートを押すだけ。本格3Dのカジノルーレットが、何度もじらしてから1人を選びます。">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ROULETTE NOIR","alternateName":["ルーレット・ノワール","3Dルーレット抽選"],"applicationCategory":"GameApplication","operatingSystem":"Any","inLanguage":"ja","isAccessibleForFree":true,"description":"名前を入れてスタートを押すだけ。本格3Dのカジノルーレットが、何度もじらしてから1人を選ぶ抽選ツール。","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#070707;--ink:#efe8da;--mute:#8f887b;--hair:rgba(239,232,218,.16);--hair2:rgba(239,232,218,.42);--red:#9e1620;--brass:#b8975a;--ease:cubic-bezier(.65,0,.15,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+::selection{background:var(--ink);color:var(--bg)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:absolute;inset:0 0 auto;z-index:8;display:flex;justify-content:center;padding:34px 24px 0;pointer-events:none;transition:opacity 1s var(--ease)}
+.brand{margin:0;text-align:center;line-height:1}
+.brand b{display:block;font:500 clamp(26px,3.4vw,40px)/1 "Cormorant Garamond",serif;letter-spacing:.32em;padding-left:.32em}
+.brand i{display:block;margin-top:12px;font:400 11px/1 "Zen Kaku Gothic New",sans-serif;font-style:normal;color:var(--mute);letter-spacing:.42em;padding-left:.42em}
+body.playing .top{opacity:.25}
+.stage{position:relative;height:100vh;height:100svh;min-height:620px;overflow:hidden}
+.scene{position:absolute;inset:0;background:#050505}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 70% at 50% 55%,transparent 55%,rgba(0,0,0,.55))}
+.bar{position:absolute;left:0;right:0;height:9%;background:#000;z-index:5;transition:transform 1.1s var(--ease)}
+.bar.t{top:0;transform:translateY(-100%)}.bar.b{bottom:0;transform:translateY(100%)}
+.scene.cine .bar{transform:none}
+#sub{position:absolute;left:50%;bottom:3.2%;transform:translateX(-50%);z-index:6;width:max-content;max-width:88%;text-align:center;font:600 clamp(15px,2vw,19px)/1.5 "Shippori Mincho B1",serif;letter-spacing:.06em;text-shadow:0 1px 3px #000}
+#sub.pop{animation:fade .5s var(--ease)}
+@keyframes fade{0%{opacity:0;transform:translateX(-50%) translateY(6px)}100%{opacity:1;transform:translateX(-50%)}}
+#err{position:absolute;inset:0;display:none;place-items:center;padding:20px;text-align:center}
+</style>
+<header class="top"><h1 class="brand"><b>ROULETTE NOIR</b><i>3Dルーレット抽選</i></h1></header>
+<main class="stage">
+<section class="scene" id="scene" aria-label="ルーレット">
+  <canvas id="gl" aria-label="3Dルーレット盤"></canvas>
+  <div class="bar t"></div><div class="bar b"></div>
+  <p id="sub" aria-live="polite"></p>
+  <div id="err">3D表示を読み込めませんでした。ページを再読み込みしてください。</div>
+</section>
+<style>
+#win{position:absolute;inset:0;z-index:7;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .8s var(--ease)}
+#win.on{opacity:1}
+#win .card{pointer-events:none;text-align:center;min-width:min(86vw,360px);padding:36px 44px 30px;background:rgba(7,7,7,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hair2);transform:translateY(14px);transition:transform 1s var(--ease)}
+#win.on .card{pointer-events:auto;transform:none}
+#win small{display:block;font:500 italic 18px/1 "Cormorant Garamond",serif;color:var(--brass);letter-spacing:.08em}
+#win b{display:block;margin:14px 0 22px;font:800 clamp(36px,6vw,58px)/1.15 "Shippori Mincho B1",serif;overflow-wrap:anywhere}
+#win hr{width:40px;margin:0 auto 22px;border:0;border-top:1px solid var(--hair2)}
+.acts{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 26px;border:1px solid var(--ink);background:transparent;font:500 14px/1 "Zen Kaku Gothic New";letter-spacing:.2em;cursor:pointer;transition:background .4s var(--ease),color .4s var(--ease)}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.ghost{border-color:transparent;color:var(--mute)}.btn.ghost:hover{background:transparent;color:var(--ink)}
+.btn:focus-visible,#go:focus-visible,#clear:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+</style>
+<div id="win" role="dialog" aria-label="抽選結果"><div class="card"><small>The winner is</small><b id="winName"></b><hr><div class="acts"><button class="btn" id="again">もう一度回す</button><button class="btn ghost" id="close">閉じる</button></div></div></div>
+<style>
+.panel{position:absolute;z-index:8;top:50%;right:clamp(20px,4vw,64px);width:340px;transform:translateY(-50%);padding:30px 30px 28px;background:rgba(10,10,10,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--hair);transition:transform 1.1s var(--ease),opacity .8s var(--ease)}
+body.playing .panel{transform:translate(calc(100% + 80px),-50%);opacity:0;pointer-events:none}
+.ph{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.ph h2{margin:0;font:500 italic 26px/1 "Cormorant Garamond",serif;letter-spacing:.04em}
+.ph h2 small{margin-left:10px;font:400 12px "Zen Kaku Gothic New";font-style:normal;color:var(--mute);letter-spacing:.14em}
+.list{max-height:calc(100svh - 360px);overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--hair2) transparent}
+#clear{min-height:44px;padding:0 2px;border:0;background:none;color:var(--mute);font-size:12px;letter-spacing:.2em;cursor:pointer;transition:color .3s}
+#clear:hover{color:var(--ink)}
+#names{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--hair);transition:border-color .4s var(--ease)}
+.row:focus-within{border-color:var(--ink)}
+.rm{width:28px;height:44px;flex:none;border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer;opacity:0;transition:opacity .3s,color .3s}
+.row:hover .rm,.row:focus-within .rm,.rm:focus-visible{opacity:1}.rm:hover{color:var(--ink)}.rm:disabled{display:none}
+@media(hover:none){.rm{opacity:.7}}
+#add{width:100%;min-height:46px;margin-top:10px;border:1px dashed var(--hair2);background:none;color:var(--mute);font-size:13px;letter-spacing:.2em;cursor:pointer;transition:color .3s,border-color .3s}
+#add:hover{color:var(--ink);border-color:var(--ink)}#add:disabled{display:none}
+#add:focus-visible,.rm:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+#names span{width:7px;height:7px;border-radius:50%;flex:none}
+#names span.r{background:var(--red)}#names span.k{background:#000;box-shadow:0 0 0 1px var(--hair2)}#names span.g{background:#0f7a3a}
+#names input{width:100%;min-height:48px;border:0;background:transparent;font-size:16px;letter-spacing:.04em;outline:none;padding:0}
+#names input::placeholder{color:#55504a}
+#go{position:relative;width:100%;margin-top:22px;min-height:60px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font:600 18px/1 "Cormorant Garamond",serif;letter-spacing:.5em;padding-left:.5em;overflow:hidden;transition:background .5s var(--ease),color .5s var(--ease)}
+#go::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);transition:transform 1.1s var(--ease)}
+#go:hover::after{transform:translateX(100%)}
+#go:disabled{opacity:.4;cursor:default}
+.hint{margin:12px 0 0;text-align:center;color:var(--mute);font-size:11px;letter-spacing:.14em}
+@media(max-width:900px){
+  .list{max-height:none;overflow:visible;margin:0;padding:0}
+  .top{position:relative;padding:26px 20px 18px}
+  .stage{height:auto;min-height:0;overflow:visible}
+  .scene{position:relative;height:62svh;min-height:340px}
+  .panel{position:relative;inset:auto;transform:none;width:auto;margin:0;border:0;border-top:1px solid var(--hair);background:none;backdrop-filter:none;padding:26px 20px 10px}
+  body.playing .panel{transform:none;opacity:.35}
+  #win{position:fixed}
+}
+footer{padding:22px 20px 30px;text-align:center;color:var(--mute);font-size:11px;letter-spacing:.12em}
+footer b{font:500 12px "Cormorant Garamond",serif;letter-spacing:.3em;color:var(--ink);margin-right:10px}
+</style>
+<aside class="panel" aria-label="参加者">
+  <div class="ph"><h2>Players<small id="count"></small></h2><button id="clear" type="button">クリア</button></div>
+  <div class="list"><div id="names"></div><button id="add" type="button">＋ 追加</button></div>
+  <button id="go" aria-label="スタート">START</button>
+  <p class="hint">Enterで次の欄へ・まとめて貼り付けもできます</p>
+</aside>
+</main>
+<footer><b>ROULETTE NOIR</b>金銭を賭ける目的のサイトではありません</footer>
+<canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2;
+const TENSE=['さあ…どこに入るか…','息をのむ瞬間です。','……（ゴクリ）','運命が、決まります。'];
+const MIN=2,MAX=24,LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ',ph=i=>LET[i]||String(i+1);
+let S={names:'ABCDEFGHIJ'.split(''),out:[],snd:true};
+let busy=false,ac=null;
+const scene3=$('scene');
+const active=()=>S.names.map((n,i)=>({n:n.trim()||ph(i),i})).filter(o=>!S.out.includes(o.i));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const save=()=>{try{localStorage.setItem('casinoroulette',JSON.stringify(S))}catch(e){}};
+function say(t){const e=$('sub');e.textContent=t;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+const ease3=k=>1-(1-k)**3,smooth=k=>k*k*(3-2*k),lerp=(a,b,k)=>a+(b-a)*k,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+if(!window.THREE){$('err').style.display='grid'}
+const T3=window.THREE;
+
+/* ============ 1. 寸法（すべての部位が共有する設計値） ============ */
+const D={
+  rimOut:7.45, rimTop:1.58,          // 外枠（木製ボウル）
+  groove:5.78, grooveY:.84, grooveWall:6.1, // ボールが周回する溝
+  trackIn:4.6, trackOut:5.5,         // ボールトラック（傾斜した走路）
+  trackYIn:.3, trackYOut:.95,
+  rotor:4.35,                        // 回転盤の外径
+  pocketIn:3.2, pocketY:.02, fretH:.26,
+  ringIn:2.3, ringY:.3,              // 名前リング
+  ball:.16, rail:5.78, seat:3.78     // ボール半径・走路上の半径・ポケット内の半径
+};
+// ボールが乗る面の高さ（半径の関数）
+function surfaceY(r){
+  if(r>=D.grooveWall)return lerp(1.4,1.585,clamp((r-D.grooveWall)/.12,0,1));
+  if(r>=D.groove)return D.grooveY+((r-D.groove)/(D.grooveWall-D.groove))**2*.56;
+  if(r>=D.trackOut)return lerp(D.trackYOut,D.grooveY,smooth((r-D.trackOut)/(D.groove-D.trackOut)));
+  if(r>=D.trackIn)return lerp(D.trackYIn,D.trackYOut,(r-D.trackIn)/(D.trackOut-D.trackIn));
+  if(r>=D.rotor)return D.trackYIn;
+  if(r<D.pocketIn+.15){
+    if(r>=D.ringIn)return lerp(D.ringY,D.pocketY,smooth(clamp((r-(D.pocketIn-.15))/.3,0,1)));
+    const C=[[2.3,.3],[1.7,.52],[.8,.86],[.28,1.0],[0,1.0]];
+    for(let j=0;j<C.length-1;j++)if(r>=C[j+1][0])return lerp(C[j+1][1],C[j][1],(r-C[j+1][0])/(C[j][0]-C[j+1][0]));
+  }
+  return lerp(D.pocketY,D.trackYIn,smooth(clamp((r-4.0)/(D.rotor-4.0),0,1)));
+}
+
+/* ============ 2. テクスチャ（キャンバスで手続き生成：木目・寄木・ベニヤ・フェルト） ============ */
+const TEX={
+  make(c,rep){const t=new T3.CanvasTexture(c);t.wrapS=t.wrapT=T3.RepeatWrapping;t.repeat.set(...rep);t.encoding=T3.sRGBEncoding;t.anisotropy=8;return t},
+  cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]},
+  // 木目：うねる年輪の線＋細かい繊維。dir='u' は円周方向、'v' は断面方向に流れる
+  grainDraw(x,L,Wd,{dark,light,lines=110}){
+    for(let i=0;i<lines;i++){
+      const y0=Math.random()*Wd,amp=Wd*(.004+Math.random()*.025),f1=TAU*(1+Math.floor(Math.random()*3))/L,f2=TAU*(3+Math.floor(Math.random()*6))/L,ph=Math.random()*TAU;
+      x.beginPath();for(let X=0;X<=L;X+=6){const Y=y0+Math.sin(X*f1+ph)*amp+Math.sin(X*f2+ph*2)*amp*.35;X?x.lineTo(X,Y):x.moveTo(X,Y)}
+      x.strokeStyle=Math.random()<.62?dark:light;x.globalAlpha=.12+Math.random()*.38;x.lineWidth=.5+Math.random()*2.6;x.stroke();
+    }
+    for(let i=0;i<3000;i++){x.globalAlpha=.06+Math.random()*.06;x.fillStyle=Math.random()<.5?dark:light;x.fillRect(Math.random()*L,Math.random()*Wd,5+Math.random()*20,1)}
+    x.globalAlpha=1;
+  },
+  grain(o){const w=o.w||1024,h=o.h||256,[c,x]=this.cv(w,h);x.fillStyle=o.base;x.fillRect(0,0,w,h);
+    if(o.dir==='v'){x.translate(w,0);x.rotate(Math.PI/2);this.grainDraw(x,h,w,o)}else this.grainDraw(x,w,h,o);
+    return this.make(c,o.rep||[1,1])},
+  // コーンのベニヤ：8枚の扇を互い違いの斜め木目で貼り合わせた放射模様
+  sunburst(){const w=1024,h=512,[c,x]=this.cv(w,h),K=8;
+    for(let k=0;k<K;k++){const x0=k*w/K,sw=w/K;x.save();x.beginPath();x.rect(x0,0,sw,h);x.clip();
+      x.fillStyle=k%2?'#7a4520':'#94592b';x.fillRect(x0,0,sw,h);
+      const sl=(k%2?1:-1)*.35;
+      for(let j=0;j<70;j++){const o=x0-sw+Math.random()*sw*3;x.beginPath();x.moveTo(o,0);
+        for(let y=0;y<=h;y+=16)x.lineTo(o+sl*y+Math.sin(y*.03+j)*3,y);
+        x.strokeStyle=Math.random()<.65?'#4a250d':'#b57a40';x.globalAlpha=.15+Math.random()*.35;x.lineWidth=.6+Math.random()*2;x.stroke()}
+      x.globalAlpha=1;x.restore();
+      x.fillStyle='#2a1406';x.fillRect(x0,0,2,h);}
+    return this.make(c,[1,1])},
+  // 寄木細工の帯：メープルとウォールナットを交互に並べ、濃い方に真鍮のひし形を象嵌
+  marquetry(){const w=2048,h=128,[c,x]=this.cv(w,h),K=48,sw=w/K;
+    for(let k=0;k<K;k++){const x0=k*sw,lightB=k%2===0;
+      x.fillStyle=lightB?'#d8b07a':'#3a1d0c';x.fillRect(x0,0,sw,h);
+      for(let j=0;j<10;j++){x.globalAlpha=.15+Math.random()*.25;x.strokeStyle=lightB?'#a87a48':'#5a2f14';x.lineWidth=1+Math.random()*1.5;
+        const xx=x0+Math.random()*sw;x.beginPath();x.moveTo(xx,0);x.bezierCurveTo(xx+4,h*.3,xx-4,h*.6,xx+2,h);x.stroke()}
+      x.globalAlpha=1;
+      if(!lightB){x.fillStyle='#d9a94a';x.beginPath();x.moveTo(x0+sw/2,h*.2);x.lineTo(x0+sw*.78,h/2);x.lineTo(x0+sw/2,h*.8);x.lineTo(x0+sw*.22,h/2);x.closePath();x.fill();
+        x.strokeStyle='#8a6420';x.lineWidth=2;x.stroke()}
+      x.fillStyle='#1a0c04';x.fillRect(x0,0,1.5,h)}
+    return this.make(c,[1,1])},
+  felt(){const w=512,[c,x]=this.cv(w,w),img=x.createImageData(w,w);
+    for(let i=0;i<w*w;i++){const v=Math.random()*22-11;img.data[i*4]=6+v*.2;img.data[i*4+1]=34+v*.6;img.data[i*4+2]=22+v*.4;img.data[i*4+3]=255}
+    x.putImageData(img,0,0);return this.make(c,[24,24])}
+};
+
+/* ============ 2b. 材質 ============ */
+let M;
+function materials(){
+  const lin=c=>new T3.Color(c).convertSRGBToLinear();
+  const std=(c,r,m=0)=>new T3.MeshStandardMaterial({color:lin(c),roughness:r,metalness:m,side:T3.DoubleSide});
+  const shiny=(c,s)=>new T3.MeshPhongMaterial({color:lin(c),specular:lin(s),shininess:110,side:T3.DoubleSide});
+  const lacq=(map,r=.4)=>new T3.MeshPhysicalMaterial({map,roughness:r,clearcoat:.9,clearcoatRoughness:.12,side:T3.DoubleSide});
+  M={
+    bowlWood:lacq(TEX.grain({base:'#6b3315',dark:'#341305',light:'#93502a',rep:[5,1]})),
+    trackWood:lacq(TEX.grain({base:'#4a2410',dark:'#220e04',light:'#70401f',rep:[6,1],lines:140}),.3),
+    darkWood:lacq(TEX.grain({base:'#2c1408',dark:'#120601',light:'#4a2410',rep:[4,1]}),.45),
+    moldWood:lacq(TEX.grain({base:'#5a2a10',dark:'#2a0f03',light:'#7d4520',rep:[8,1],h:128})),
+    marq:lacq(TEX.marquetry(),.35),
+    veneer:lacq(TEX.sunburst(),.35),
+    red:std(0xb3121f,.45),black:std(0x101010,.4),green:std(0x0f7a3a,.45),
+    gold:shiny(0xb8862a,0xffe8a0),chrome:shiny(0x9aa0a8,0xffffff),
+    felt:new T3.MeshStandardMaterial({map:TEX.felt(),roughness:1}),
+    ball:new T3.MeshPhongMaterial({color:0xf8f8f4,specular:0xffffff,shininess:140})};
+}
+
+/* ============ 3. 部位ごとの計算 ============ */
+const lathe=(pts,mat,seg=128)=>{const m=new T3.Mesh(new T3.LatheGeometry(pts.map(([r,y])=>new T3.Vector2(r,y)),seg),mat);m.receiveShadow=true;m.castShadow=true;return m};
+const polar=(r,a,y)=>new T3.Vector3(r*Math.cos(a),y,-r*Math.sin(a));
+const ring=(r,y,t,mat,seg=160)=>{const m=new T3.Mesh(new T3.TorusGeometry(r,t,10,seg),mat);m.rotation.x=Math.PI/2;m.position.y=y;m.castShadow=true;return m};
+const PARTS={
+  // 台（フェルト）
+  table(){const m=new T3.Mesh(new T3.CircleGeometry(120,96),M.felt);m.rotation.x=-Math.PI/2;m.position.y=-1.05;m.receiveShadow=true;return m},
+  // 台座：段のついた濃い木の土台
+  plinth(){return lathe([[7.2,-.4],[7.32,-.5],[7.32,-.74],[7.72,-.8],[7.72,-1.05],[0,-1.05]],M.darkWood)},
+  // 外枠ボウル：外側の曲面・上面の内モールディング・寄木の帯・外モールディングに分けて作る
+  bowl(){const g=new T3.Group();
+    g.add(lathe([[7.05,1.55],[7.3,1.46],[7.42,1.22],[D.rimOut,.62],[7.36,.2],[7.2,-.4]],M.bowlWood));       // 外側の曲面
+    g.add(lathe([[D.grooveWall,surfaceY(D.grooveWall)],[6.16,1.5],[6.26,1.58],[6.4,1.58]],M.moldWood));     // 内側モールディング
+    g.add(lathe([[6.4,1.585],[6.85,1.585]],M.marq,192));                                                    // 寄木の帯
+    g.add(lathe([[6.85,1.58],[7.05,1.55]],M.moldWood));                                                     // 外側モールディング
+    g.add(ring(6.4,1.59,.028,M.gold),ring(6.85,1.59,.028,M.gold),ring(6.17,1.5,.03,M.gold));                // 真鍮の象嵌ライン
+    g.add(ring(7.44,.88,.045,M.darkWood),ring(7.37,.25,.05,M.gold));                                        // 外周のビードと真鍮バンド
+    const stud=new T3.SphereGeometry(.07,14,10);
+    for(let k=0;k<24;k++){const s=new T3.Mesh(stud,M.gold);s.position.copy(polar(7.47,k*TAU/24,.6));g.add(s)} // 真鍮の飾り鋲
+    return g},
+  // 溝：断面を細かく刻んで、ゆるい U 字の走路にする
+  groove(){const pts=[];for(let i=0;i<=24;i++){const r=lerp(D.trackOut,D.grooveWall,i/24);pts.push([r,surfaceY(r)])}return lathe(pts,M.trackWood,160)},
+  // ボールトラック＋エプロン（回転盤との隙間を埋める斜面）
+  track(){const g=new T3.Group();
+    g.add(lathe([[D.rotor+.05,-.2],[D.rotor+.08,D.trackYIn],[D.trackIn,D.trackYIn],[D.trackOut,D.trackYOut]],M.trackWood));
+    g.add(ring(D.trackIn,D.trackYIn+.01,.02,M.gold));return g},
+  // ダイヤ型の障害物 8個：縦向き・横向きを交互に、台座つき
+  diamonds(){const g=new T3.Group(),geo=new T3.OctahedronGeometry(.17),base=new T3.CylinderGeometry(.09,.11,.04,16);
+    for(let k=0;k<8;k++){const a=k*TAU/8+TAU/16,r=4.95,y=surfaceY(r),m=new T3.Mesh(geo,M.chrome);
+      m.position.copy(polar(r,a,y+.07));m.scale.set(k%2?2.4:.9,.45,k%2?.9:2.4);m.rotation.y=a;m.castShadow=true;g.add(m);
+      const b=new T3.Mesh(base,M.gold);b.position.copy(polar(r,a,y+.02));g.add(b)}
+    return g},
+  // 回転盤（n 個のポケットに合わせて組む）
+  rotor(n,A){
+    const g=new T3.Group();
+    g.add(lathe([[D.rotor,-.25],[D.rotor,.36],[D.rotor-.06,.36]],M.darkWood));                         // 外周の壁
+    g.add(ring(D.rotor-.02,.37,.035,M.gold));
+    g.add(this.pockets(n),this.frets(n),this.labelRing(n,A),this.cone(),this.spokes(),this.turret());
+    g.add(lathe([[D.pocketIn,D.pocketY],[D.pocketIn,D.ringY]],M.darkWood));                              // ポケット内側の壁
+    g.add(ring(D.pocketIn,D.ringY+.005,.022,M.gold),ring(D.ringIn,D.ringY+.005,.03,M.gold));             // 名前リングの縁取り
+    return g},
+  // ポケットの底：扇形を n 枚
+  pockets(n){const g=new T3.Group(),seg=TAU/n;
+    for(let i=0;i<n;i++){const col=(n%2&&i===n-1)?M.green:(i%2?M.black:M.red);
+      const m=new T3.Mesh(new T3.RingGeometry(D.pocketIn,D.rotor-.04,6,1,i*seg,seg),col);
+      m.rotation.x=-Math.PI/2;m.position.y=D.pocketY;m.receiveShadow=true;g.add(m)}
+    return g},
+  // 仕切り（フレット）：金属板＋丸い頭
+  frets(n){const g=new T3.Group(),seg=TAU/n,len=D.rotor-D.pocketIn,geo=new T3.BoxGeometry(len,D.fretH,.05),cap=new T3.CylinderGeometry(.035,.035,len,10);
+    for(let i=0;i<n;i++){const a=i*seg,m=new T3.Mesh(geo,M.chrome);
+      m.position.copy(polar(D.pocketIn+len/2,a,D.pocketY+D.fretH/2));m.rotation.y=a;m.castShadow=true;g.add(m);
+      const c=new T3.Mesh(cap,M.chrome);c.position.copy(polar(D.pocketIn+len/2,a,D.pocketY+D.fretH));c.rotation.set(0,a,Math.PI/2,'YXZ');g.add(c)}
+    return g},
+  // 名前リング：キャンバスに扇形と名前を描いてテクスチャにする
+  labelRing(n,A){
+    const m=new T3.Mesh(new T3.RingGeometry(D.ringIn,D.pocketIn,128),new T3.MeshStandardMaterial({map:labelTex,roughness:.45,side:T3.DoubleSide}));
+    m.rotation.x=-Math.PI/2;m.position.y=D.ringY;m.receiveShadow=true;drawLabels(n,A);return m},
+  // 中央のコーン：放射ベニヤ貼り
+  cone(){return lathe([[D.ringIn,D.ringY],[2.0,.41],[1.7,.52],[1.2,.7],[.8,.86],[.28,1.0]],M.veneer)},
+  // コーンの真鍮スポーク 8本：コーン面の2点を結んで貼り付ける
+  spokes(){const g=new T3.Group();
+    for(let k=0;k<8;k++){const a=k*TAU/8,p1=polar(2.2,a,surfaceY(2.2)+.025),p2=polar(.45,a,surfaceY(.45)+.025),len=p1.distanceTo(p2);
+      const m=new T3.Mesh(new T3.BoxGeometry(.06,.03,len),M.gold);m.position.copy(p1).add(p2).multiplyScalar(.5);m.lookAt(p2);g.add(m)}
+    return g},
+  // ハンドル（タレット）：真鍮の座・ドーム・軸・十字の腕・つまみ・頂部の飾り
+  turret(){const g=new T3.Group(),add=(geo,mat,y)=>{const m=new T3.Mesh(geo,mat);m.position.y=y;g.add(m);return m};
+    add(new T3.CylinderGeometry(.42,.46,.08,40),M.gold,1.02);
+    add(new T3.SphereGeometry(.34,32,12,0,TAU,0,Math.PI/2),M.gold,1.05).scale.y=.55;
+    add(new T3.CylinderGeometry(.1,.15,.85,24),M.chrome,1.45);
+    add(new T3.TorusGeometry(.13,.03,8,24),M.gold,1.3).rotation.x=Math.PI/2;
+    add(new T3.SphereGeometry(.15,24,16),M.chrome,1.78);
+    for(let k=0;k<4;k++){const a=k*Math.PI/2,arm=new T3.Mesh(new T3.CylinderGeometry(.04,.05,1.3,12),M.chrome);
+      arm.rotation.z=Math.PI/2;arm.rotation.y=a;arm.position.y=1.78;g.add(arm);
+      const knob=new T3.Mesh(new T3.SphereGeometry(.1,16,12),M.chrome);knob.position.copy(polar(.66,a,1.78));g.add(knob)}
+    add(new T3.CylinderGeometry(.05,.08,.22,16),M.chrome,1.98);
+    add(new T3.SphereGeometry(.1,20,14),M.gold,2.13);
+    add(new T3.ConeGeometry(.04,.18,12),M.gold,2.3);
+    g.traverse(o=>o.castShadow=true);return g},
+  ball(){const m=new T3.Mesh(new T3.SphereGeometry(D.ball,32,24),M.ball);m.castShadow=true;return m}
+};
+
+/* 名前リングのテクスチャ（RingGeometry の UV は平面写像なので、角度 α は画面上の -α に対応） */
+const lblCv=document.createElement('canvas');lblCv.width=lblCv.height=1024;
+let labelTex=null;
+function drawLabels(n,A){
+  const c=lblCv.getContext('2d'),R=512,ri=R*D.ringIn/D.pocketIn,seg=TAU/n;
+  c.clearRect(0,0,1024,1024);
+  for(let i=0;i<n;i++){
+    const a0=i*seg,a1=a0+seg;
+    c.beginPath();c.arc(R,R,R,-a1,-a0);c.arc(R,R,ri,-a0,-a1,true);c.closePath();
+    c.fillStyle=(n%2&&i===n-1)?'#0f7a3a':(i%2?'#151515':'#b3121f');c.fill();
+    c.save();c.translate(R,R);c.rotate(-a0);c.beginPath();c.moveTo(ri,0);c.lineTo(R,0);c.strokeStyle='#e8bd4f';c.lineWidth=5;c.stroke();c.restore();
+    const am=a0+seg/2,rm=(R+ri)/2;
+    c.save();c.translate(R+Math.cos(am)*rm,R-Math.sin(am)*rm);c.rotate(-am-Math.PI/2);
+    let t=A[i].n;if(t.length>5)t=t.slice(0,4)+'…';
+    const fs=Math.min(64,Math.max(16,rm*seg*.85/Math.max(1,t.length)));
+    c.font=`800 ${fs}px "M PLUS Rounded 1c",sans-serif`;c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,0);c.restore();
+  }
+  c.beginPath();c.arc(R,R,R-3,0,TAU);c.strokeStyle='#e8bd4f';c.lineWidth=6;c.stroke();
+  if(labelTex)labelTex.needsUpdate=true;
+}
+
+/* ============ 4. 組み立て ============ */
+let renderer,scene,camera,rotor,ballM,rotorN=-1;
+let w=0,phi=0,ballR=D.rail,ballLift=0,ballOn=false,ballS=1,ballVis=true,ballSq=1,clones=[];const cloneM=[];
+/* カメラ監督：wide（ゆっくり旋回）/ chase（ボールを後ろから追う）/ top（真上）/ low（縁すれすれ）/ close（寄り） */
+let shot='wide',cutNow=false,orbit=-Math.PI/2,shake=0,cA=-Math.PI/2,cR=14,cH=8.8,fov=40;
+const look=new (T3?T3.Vector3:Object)(0,.4,0),ORIGIN=new (T3?T3.Vector3:Object)(0,0,0),CENTER=new (T3?T3.Vector3:Object)(0,.4,0);
+function setShot(m,cut){if(m==='wide'&&shot!=='wide')orbit=cA;shot=m;if(cut)cutNow=true}
+function assemble(){
+  renderer=new T3.WebGLRenderer({canvas:$('gl'),antialias:true});
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T3.PCFSoftShadowMap;
+  renderer.outputEncoding=T3.sRGBEncoding;
+  scene=new T3.Scene();scene.background=new T3.Color(0x050505);scene.fog=new T3.Fog(0x050505,24,62);
+  camera=new T3.PerspectiveCamera(40,1,.1,100);
+  materials();
+  labelTex=new T3.CanvasTexture(lblCv);labelTex.encoding=T3.sRGBEncoding;labelTex.anisotropy=8;
+  scene.add(new T3.HemisphereLight(0xfff4e0,0x0a2a14,.4));
+  const spot=new T3.SpotLight(0xfff1d6,1.25,40,.5,.6,1.2);spot.position.set(2,14,5);spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.0005;scene.add(spot);
+  const rimL=new T3.PointLight(0xffc070,.5,30);rimL.position.set(-8,5,-6);scene.add(rimL);
+  scene.add(PARTS.table(),PARTS.plinth(),PARTS.bowl(),PARTS.groove(),PARTS.track(),PARTS.diamonds());
+  ballM=PARTS.ball();ballM.visible=false;scene.add(ballM);
+  rebuildRotor();
+  const ro=new ResizeObserver(resize);ro.observe($('scene'));resize();
+}
+function rebuildRotor(){
+  const A=active(),n=Math.max(1,A.length);
+  if(n===rotorN&&rotor){drawLabels(n,A.length?A:[{n:'—'}]);return}
+  if(rotor){scene.remove(rotor);rotor.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
+  rotor=PARTS.rotor(n,A.length?A:[{n:'—'}]);rotor.rotation.y=w;scene.add(rotor);rotorN=n;
+}
+function resize(){const el=$('scene'),wd=el.clientWidth,ht=el.clientHeight;if(!wd)return;renderer.setSize(wd,ht,false);camera.aspect=wd/ht;camera.updateProjectionMatrix()}
+
+let spinFn=null,last=performance.now(),vShift=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(spinFn)spinFn(now);else w+=dt*.25;
+  rotor.rotation.y=w;
+  // ボール：大きさ(ballS)・つぶれ具合(ballSq)・表示(ballVis)も演出で変わる
+  ballM.visible=ballOn&&ballVis;
+  const b=w+phi,bp=polar(ballR,b,surfaceY(ballR)+D.ball*ballS*ballSq+ballLift);
+  if(ballOn){ballM.position.copy(bp);const xz=ballS/Math.sqrt(ballSq);ballM.scale.set(xz,ballS*ballSq,xz)}
+  // 分身
+  while(cloneM.length<3){const m=PARTS.ball();m.visible=false;scene.add(m);cloneM.push(m)}
+  cloneM.forEach((m,i)=>{const c=ballOn&&clones[i];m.visible=!!(c&&c[3]!==false);if(c)m.position.copy(polar(c[1],w+c[0],surfaceY(c[1])+D.ball+c[2]))});
+  if(!ballOn&&shot!=='wide')setShot('wide');
+  orbit+=dt*.12;
+  let tA,tR,tH,tl,tf,k;
+  switch(shot){
+    case 'chase':tA=b+.5;tR=8.4;tH=3.9;tl=bp;tf=50;k=.2;break;
+    case 'top':tA=cA;tR=1.2;tH=19;tl=ORIGIN;tf=44;k=.07;break;
+    case 'low':tA=b+.9;tR=6.9;tH=2.5;tl=bp;tf=40;k=.08;break;
+    case 'close':tA=b+.12;tR=9;tH=5.6;tl=bp;tf=27;k=.06;break;
+    default:{const sc=clamp(1.3/camera.aspect,1,1.9);tA=orbit;tR=21.5*sc;tH=13.2*sc}tl=CENTER;tf=40;k=.03;
+  }
+  if(cutNow){cA=tA;cR=tR;cH=tH;look.copy(tl);fov=tf;cutNow=false}
+  else{cA+=Math.atan2(Math.sin(tA-cA),Math.cos(tA-cA))*Math.min(1,k*1.4);cR=lerp(cR,tR,k);cH=lerp(cH,tH,k);look.lerp(tl,Math.min(1,k*2.5));fov=lerp(fov,tf,k)}
+  shake*=.9;
+  camera.position.copy(polar(cR,cA,cH)).add(new T3.Vector3((Math.random()-.5)*shake,(Math.random()-.5)*shake,(Math.random()-.5)*shake));
+  const W=renderer.domElement.clientWidth,H=renderer.domElement.clientHeight,want=(!document.body.classList.contains('playing')&&W>900)?Math.min(220,W*.17):0;
+  vShift=lerp(vShift,want,.06);
+  camera.fov=fov;camera.setViewOffset(W,H,vShift,0,W,H);camera.updateProjectionMatrix();camera.lookAt(look);
+  renderer.render(scene,camera);
+  requestAnimationFrame(frame);
+}
+
+/* ============ 5. 音 ============ */
+function tone(f,dur,type='square',vol=.05,delay=0){
+  if(!S.snd||!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine'&&f<100)o.frequency.exponentialRampToValueAtTime(f*.5,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur);
+}
+const click=v=>tone(1800+Math.random()*600,.025,'square',v);
+const thump=()=>{tone(70,.18,'sine',.5);tone(60,.18,'sine',.35,.18)};
+// 効果音：周波数をなめらかに変える（ヒュー、ポワン、ボヨン）
+function sweep(f1,f2,dur,type='sine',vol=.08,delay=0){
+  if(!S.snd||!ac)return;const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+
+/* ============ 6. 抽選（3回じらし） ============ */
+async function spin(){
+  if(busy||!renderer)return;const A=active(),n=A.length;
+  if(!n){say('お客様がいらっしゃいません…「全員復活」をどうぞ');return}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  busy=true;$('go').disabled=true;$('win').classList.remove('on');document.body.classList.add('playing');
+  if(innerWidth<=900)$('scene').scrollIntoView({behavior:'smooth',block:'start'});
+  scene3.classList.add('cine');say('それでは…参ります。');
+  await wait(900);
+  const seg=TAU/n,t=Math.floor(Math.random()*n),R0=Math.random;
+  const rr=(a,b)=>a+R0()*(b-a),norm=d=>{d%=TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
+  // 序盤もランダム：周回数・落ち始め・ダイヤに当たる回数
+  const Tb=rr(8.5,11.5),laps=rr(10,15),kd=rr(.55,.7),w0=w,phi0=-Math.PI/2-w0+.5,cS=(t+.5)*seg;
+  const phiS=cS+TAU*Math.round((phi0-TAU*laps-cS)/TAU);
+  const hits=Array.from({length:1+Math.floor(R0()*3)},()=>rr(kd+.03,.93)).sort();
+  const segs=[],ev=[{at:.9,shot:pick(['chase','chase','low']),cut:1},{at:2.2,x:'ノー・モア・ベット。'},{at:Tb*rr(.35,.45),shot:pick(['top','chase','wide']),cut:1,x:pick(['ボールは溝をぐるぐる…','まだまだ回ります…','速い速い…!'])},{at:Tb*kd,shot:pick(['low','chase']),cut:1,x:pick(TENSE)},{at:Tb-.3,shot:'close',shake:.25}];
+  hits.forEach(h=>ev.push({at:h*Tb,x:pick(['カキーン!','ダイヤに当たった!','弾かれた!']),shake:.35,clink:1}));
+  const HOLD=[n=>`${n}さんに…入っ…`,n=>`今度こそ ${n}さん…!?`,n=>`${n}さんで…決まり…!?`,n=>`${n}さん…今度こそ本当に…!?`];
+  // ポケットの中でも止まらない：左右に転がり、前後に揺れ、カタカタ跳ねる
+  const jiggle=(a,dur,envF)=>k=>{const h=k*dur,env=envF(k);
+    return [a+seg*.27*Math.sin(h*6.3)*env,D.seat+.1*Math.sin(h*4.1)*env,Math.abs(Math.sin(h*10.5))*.17*env]};
+  const holdEnv=k=>Math.sqrt(Math.max(0,Math.sin(k*Math.PI)));
+  const toward=(p,np,ph)=>ph+norm((np-p)*seg);
+  const near=(p,max)=>{const st=(R0()<.5?1:-1)*(1+Math.floor(R0()*max));return ((p+st)%n+n)%n};
+  /* 動きのパターン：それぞれ (今のポケット p, 角度 ph, 開始時刻 tt) から、区間・セリフ・行き先を返す */
+  const PAT={
+    // 跳ねる：隣だけでなく、2〜4個先まで飛ぶことも
+    hop:{w:2,run(p,ph,tt){const d=1+Math.floor(R0()*Math.max(1,Math.min(4,Math.floor(n/2)))),st=(R0()<.5?1:-1)*d,np=((p+st)%n+n)%n,a=ph,b=ph+st*seg,dur=.55+d*.18,h=.5+d*.3;
+      return {np,b,dur,segs:[{a:tt,b:tt+dur,f:k=>[lerp(a,b,smooth(k)),D.seat+Math.sin(k*Math.PI)*.2*d,Math.sin(k*Math.PI)*h]}],
+        ev:[{at:tt,x:d>2?pick(['飛んだ〜〜っ!!','どこまで行くの!?']):pick(['おっと!? 跳ねた!!','まだ動く!?','うそでしょ!?']),shake:.3+d*.1,shot:d>2?'top':pick(['close','low']),cut:d>2?1:0}]}}},
+    // ふちで粘る：隣に落ちる・元に戻る・反対の隣まで転がる
+    edge:{w:2,run(p,ph,tt){const st=R0()<.5?1:-1,q=((p+st)%n+n)%n,a=ph,m=a+st*seg/2,r=R0(),fin=r<.35?a:r<.75?a+st*seg:a-st*seg,np=Math.round((fin-a)/seg),np2=((p+np)%n+n)%n;
+      const back=fin===a-st*seg;
+      return {np:np2,b:fin,dur:back?2.7:2,segs:[{a:tt,b:tt+.3,f:k=>[lerp(a,m,smooth(k)),D.seat,Math.sin(k*Math.PI/2)*D.fretH]},
+        {a:tt+.3,b:tt+1.6,f:k=>[m+Math.sin(k*18)*seg*.1*(1-k),D.seat,D.fretH-Math.abs(Math.sin(k*18))*.05*(1-k)]},
+        {a:tt+1.6,b:tt+(back?2.7:2),f:k=>{const x=lerp(m,fin,smooth(k)),u=Math.abs((x-a)/seg);return [x,D.seat,back?D.fretH*Math.abs(Math.sin(Math.PI*u))**.6*(u>.5?1:Math.min(1,(1-u)*2)):D.fretH*(1-smooth(k))]}}],
+        ev:[{at:tt,x:`ふちで粘っています… ${A[p].n}さんか、${A[q].n}さんか…!`,shot:'low',cut:1},{at:tt+1.6,x:fin===a?'戻った!?':back?'えっ、反対側まで転がった!?':'',shot:'close'}]}}},
+    // 行って…戻って…：仕切りを越えながら何個か先まで転がり、逆方向へ戻ってくる
+    boomerang:{w:1.6,run(p,ph,tt){const st=R0()<.5?1:-1,d1=2+Math.floor(R0()*3),d2=d1+1+Math.floor(R0()*3),a=ph,m=a+st*d1*seg,b=m-st*d2*seg,np=((p+st*(d1-d2))%n+n)%n,t1=1.4+d1*.25,t2=1.6+d2*.25;
+      const bump=(x)=>D.fretH*Math.abs(Math.sin(Math.PI*((x-a)/seg)))**.6;
+      return {np,b,dur:t1+t2+.3,segs:[{a:tt,b:tt+t1,f:k=>{const x=lerp(a,m,smooth(k));return [x,D.seat,bump(x)]}},
+        {a:tt+t1,b:tt+t1+.3,f:k=>[m+Math.sin(k*Math.PI)*seg*.05*st,D.seat,Math.sin(k*Math.PI)*.12]},
+        {a:tt+t1+.3,b:tt+t1+.3+t2,f:k=>{const x=lerp(m,b,smooth(k));return [x,D.seat,bump(x)]}}],
+        ev:[{at:tt,x:'コロコロ転がっていく…',shot:'low',cut:1},{at:tt+t1,x:'と思ったら逆走!?',shake:.3,shot:'close'},{at:tt+t1+.3+t2*.6,x:'どこまで戻るの!?',shot:'top',cut:1}]}}},
+    // ハンドルに激突して、跳ね返って遠くのポケットへ
+    bounce:{w:1.4,run(p,ph,tt){const a=ph,np=((p+Math.round(n/2)+Math.floor(R0()*3)-1)%n+n)%n,b=ph+norm((np-p)*seg),dur=1.5;
+      const P0=[Math.cos(a)*D.seat,-Math.sin(a)*D.seat],P1=[Math.cos(a)*.55,-Math.sin(a)*.55],P2=[Math.cos(b)*D.seat,-Math.sin(b)*D.seat];
+      const at=(P,Q,k)=>{const x=lerp(P[0],Q[0],k),z=lerp(P[1],Q[1],k),r=Math.hypot(x,z);let ang=Math.atan2(-z,x);return [ang,r]};
+      const unwrap=(ang,ref)=>ang+TAU*Math.round((ref-ang)/TAU);
+      return {np,b,dur,segs:[
+        {a:tt,b:tt+.55,f:k=>{const [g,r]=at(P0,P1,smooth(k));return [unwrap(g,a),Math.max(r,.55),Math.sin(k*Math.PI/2)*1.0]}},
+        {a:tt+.55,b:tt+dur,f:k=>{const [g,r]=at(P1,P2,k*(2-k));return [unwrap(g,b),Math.max(r,.55),Math.cos(k*Math.PI/2)*1.0+Math.sin(k*Math.PI)*.4]}}],
+        ev:[{at:tt,x:'ハンドルに向かって…',shot:'top',cut:1},{at:tt+.55,x:'カーン!! 跳ね返った!!',clink:1,shake:.7},{at:tt+1.2,shot:'close',cut:1}]}}},
+    // 止まりそうで止まらない：仕切りを越えながら減速し、最後の仕切りで踏みとどまる
+    slowroll:{w:1.5,run(p,ph,tt){const st=R0()<.5?1:-1,m=4+Math.floor(R0()*4),a=ph,edgeX=a+st*(m+.5)*seg,fall=R0()<.5?1:-1,b=edgeX+fall*st*seg/2,np=((p+st*m+(fall>0?st:0))%n+n)%n,t1=2.6+m*.3;
+      return {np,b,dur:t1+1.6,segs:[{a:tt,b:tt+t1,f:k=>{const u=(m+.5)*(1-(1-k)**2.4);return [a+st*u*seg,D.seat,D.fretH*Math.abs(Math.sin(Math.PI*u))**.6]}},
+        {a:tt+t1,b:tt+t1+1.2,f:k=>[edgeX+Math.sin(k*16)*seg*.06*(1-k),D.seat,D.fretH]},
+        {a:tt+t1+1.2,b:tt+t1+1.6,f:k=>[lerp(edgeX,b,smooth(k)),D.seat,D.fretH*(1-smooth(k))]}],
+        ev:[{at:tt,x:'まだ転がる…',shot:'low',cut:1},{at:tt+t1*.6,x:'止まりそう…止まらない…',shot:'close'},{at:tt+t1,x:'ギリギリで止まっ…',shot:'close'},{at:tt+t1+1.2,x:fall>0?'越えた!!':'戻った!!',shake:.3}]}}},
+    // 二度見：同じ場所に跳ねて戻り、安心させてから遠くへ
+    double:{w:1.2,run(p,ph,tt){const a=ph,d=2+Math.floor(R0()*Math.max(1,Math.min(4,n-2))),st=R0()<.5?1:-1,b=a+st*d*seg,np=((p+st*d)%n+n)%n;
+      return {np,b,dur:2.6,segs:[{a:tt,b:tt+.5,f:k=>[a,D.seat,Math.sin(k*Math.PI)*.6]},
+        {a:tt+.5,b:tt+1.5,f:jiggle(a,1,holdEnv)},
+        {a:tt+1.5,b:tt+2.6,f:k=>[lerp(a,b,smooth(k)),D.seat+Math.sin(k*Math.PI)*.3,Math.sin(k*Math.PI)*(.6+d*.25)]}],
+        ev:[{at:tt,x:'ピョン!',shake:.2},{at:tt+.6,x:'…同じ場所。セーフ?',shot:'close'},{at:tt+1.5,x:'やっぱり飛んだ〜!!',shake:.5,shot:'top',cut:1}]}}},
+    pinball:{w:2,run(p,ph,tt){const m=3+Math.floor(R0()*2),dir=R0()<.5?1:-1,sg=[],evs=[{at:tt,x:'ピンボール状態!!',shot:pick(['top','close']),cut:1}];let q=p,a=ph,t1=tt;
+      for(let j=0;j<m;j++){const st=R0()<.8?dir:-dir,nq=((q+st)%n+n)%n,b=a+st*seg,d=.42-j*.04,hgt=.55-j*.1,aa=a;
+        sg.push({a:t1,b:t1+d,f:k=>[lerp(aa,b,smooth(k)),D.seat,Math.sin(k*Math.PI)*hgt]});evs.push({at:t1,shake:.25});q=nq;a=b;t1+=d}
+      return {np:q,b:a,dur:t1-tt,segs:sg,ev:evs}}},
+    cone:{w:1.5,run(p,ph,tt){const np=Math.floor(R0()*n),b=toward(p,np,ph)+(R0()<.5?TAU:-TAU)*(R0()<.5?1:0),a=ph,mid=lerp(a,b,.55);
+      return {np,b,dur:2.6,segs:[{a:tt,b:tt+.55,f:k=>[lerp(a,a+(mid-a)*.15,k),lerp(D.seat,1.95,smooth(k)),Math.sin(k*Math.PI)*.9]},
+        {a:tt+.55,b:tt+1.9,f:k=>[lerp(a+(mid-a)*.15,mid,smooth(k)),1.95+Math.sin(k*9)*.12,Math.abs(Math.sin(k*7))*.08]},
+        {a:tt+1.9,b:tt+2.6,f:k=>[lerp(mid,b,smooth(k)),lerp(1.95,D.seat,k*k),Math.sin(k*Math.PI)*.35]}],
+        ev:[{at:tt,x:'コーンに乗り上げた!?',shot:'top',cut:1,shake:.3},{at:tt+1.2,x:'ずり落ちて…',shot:'low',cut:1}]}}},
+    leap:{w:1.5,run(p,ph,tt){const np=((p+Math.round(n/2)+Math.floor(R0()*3)-1)%n+n)%n,a=ph,b=ph+norm((np-p)*seg)+(R0()<.5?0:0);
+      return {np,b,dur:1.3,segs:[{a:tt,b:tt+1.3,f:k=>[lerp(a,b,smooth(k)),D.seat-Math.sin(k*Math.PI)*.6,Math.sin(k*Math.PI)*2.4]}],
+        ev:[{at:tt,x:'大ジャンプ!! 反対側へ!!',shot:'wide',cut:1,shake:.8},{at:tt+1.1,shot:'close',cut:1}]}}},
+    tightrope:{w:1.5,run(p,ph,tt){const m=2+Math.floor(R0()*2),st=R0()<.5?1:-1,np=((p+st*m)%n+n)%n,a=ph,b=ph+st*m*seg,dur=2.4+m*.3;
+      return {np,b,dur,segs:[{a:tt,b:tt+dur,f:k=>{const u=smooth(k)*m;return [a+st*u*seg,D.seat,D.fretH*Math.abs(Math.sin(Math.PI*u))**.6*(k<.08?k/.08:1)]}}],
+        ev:[{at:tt,x:'仕切りの上をコロコロ…綱渡り!?',shot:'low',cut:1},{at:tt+dur*.6,x:'どこで落ちる…!?',shot:'close'}]}}},
+    // ハンドルによじ登って、つまみの上でくつろぐ
+    turret:{w:1.3,once:1,run(p,ph,tt){const np=Math.floor(R0()*n),a=ph,pk=Math.round(a/(Math.PI/2))*(Math.PI/2)+(R0()<.5?0:Math.PI/2),b=toward(p,np,ph),kl=2.04-surfaceY(.66)-D.ball;
+      const c1=lerp(a,pk,.5);
+      return {np,b,dur:5.4,segs:[
+        {a:tt,b:tt+.5,f:k=>[lerp(a,c1,k*.3),lerp(D.seat,2.05,smooth(k)),Math.sin(k*Math.PI)*.9]},
+        {a:tt+.5,b:tt+1.8,f:k=>[lerp(lerp(a,c1,.3),pk,smooth(k)),lerp(2.05,.95,smooth(k)),Math.abs(Math.sin(k*14))*.05]},
+        {a:tt+1.8,b:tt+2.2,f:k=>[pk,lerp(.95,.66,smooth(k)),lerp(0,kl,smooth(k))+Math.sin(k*Math.PI)*.25]},
+        {a:tt+2.2,b:tt+3.6,f:k=>[pk+Math.sin(k*20)*.03,.66,kl+Math.abs(Math.sin(k*9))*.04]},
+        {a:tt+3.6,b:tt+4.6,f:k=>[lerp(pk,lerp(pk,b,.7),k),lerp(.66,2.2,smooth(k)),kl*(1-smooth(k))+Math.sin(k*Math.PI)*.3]},
+        {a:tt+4.6,b:tt+5.4,f:k=>[lerp(lerp(pk,b,.7),b,smooth(k)),lerp(2.2,D.seat,k*k),Math.sin(k*Math.PI)*.4]}],
+        ev:[{at:tt,x:'えっ、コーンを登ってる!?',shot:'top',cut:1},{at:tt+1.9,x:'ハンドルの上でくつろいでる…',shot:'close',cut:1},{at:tt+3.6,x:'あ、落ちた',shot:'low',cut:1,shake:.3}]}}},
+    // 盤から脱走して縁を転がり、また戻ってくる
+    escape:{w:1.3,once:1,run(p,ph,tt){const np=Math.floor(R0()*n),a=ph,dir=R0()<.5?1:-1,c=a+dir*rr(1.6,2.6),b=toward(p,np,c)+0,rim=6.62;
+      return {np,b,dur:4.6,segs:[
+        {a:tt,b:tt+.8,f:k=>[lerp(a,a+dir*.3,k),lerp(D.seat,rim,smooth(k)),Math.sin(k*Math.PI)*1.6]},
+        {a:tt+.8,b:tt+2.9,f:k=>[lerp(a+dir*.3,c,smooth(k)),rim+Math.sin(k*30)*.05,Math.abs(Math.sin(k*16))*.04]},
+        {a:tt+2.9,b:tt+3.6,f:k=>[c+Math.sin(k*22)*.03,rim+.06*Math.sin(k*11),0]},
+        {a:tt+3.6,b:tt+4.6,f:k=>[lerp(c,b,smooth(k)),lerp(rim,D.seat,smooth(k)),Math.sin(k*Math.PI)*1.4]}],
+        ev:[{at:tt,x:'脱走!? 盤から飛び出した!!',shot:'wide',cut:1,shake:.7},{at:tt+1.2,x:'縁をコロコロ逃げていく…',shot:'chase',cut:1},{at:tt+2.9,x:'…あ、戻ってきた',shot:'close'},{at:tt+3.7,shot:'top',cut:1}]}}},
+    // リズムに乗って左右にステップ
+    dance:{w:1.4,run(p,ph,tt){const m=6+Math.floor(R0()*3),sg=[],evs=[{at:tt,x:'ノリノリで踊ってる!?',shot:'close'}];let a=ph,q=p,t1=tt,dir=R0()<.5?1:-1;
+      for(let j=0;j<m;j++){const st=j===m-1&&R0()<.5?0:dir,b=a+st*seg,aa=a;sg.push({a:t1,b:t1+.32,f:k=>[lerp(aa,b,smooth(k)),D.seat,Math.sin(k*Math.PI)*.38]});
+        evs.push({at:t1,beat:1});q=((q+st)%n+n)%n;a=b;t1+=.32;dir=-dir}
+      evs.push({at:t1-.2,x:'キメッ!',shake:.3});
+      return {np:q,b:a,dur:t1-tt,segs:sg,ev:evs}}},
+    // 仕切りの上で寝落ち → 急に起きて落ちる
+    sleepy:{w:1.2,run(p,ph,tt){const st=R0()<.5?1:-1,a=ph,m=a+st*seg/2,go=R0()<.4?0:st*(1+Math.floor(R0()*3)),b=m+(go===0?-st*seg/2:go*seg-st*seg/2),np=((p+(go===0?0:go))%n+n)%n;
+      return {np,b,dur:4.2,segs:[
+        {a:tt,b:tt+.4,f:k=>[lerp(a,m,smooth(k)),D.seat,Math.sin(k*Math.PI/2)*D.fretH]},
+        {a:tt+.4,b:tt+3.2,f:k=>[m+Math.sin(k*5)*.004,D.seat+Math.sin(k*9)*.03,D.fretH+Math.sin(k*7)*.02]},
+        {a:tt+3.2,b:tt+4.2,f:k=>{const u=Math.abs((b-m)/seg)*smooth(k);return [lerp(m,b,smooth(k)),D.seat,go===0?D.fretH*(1-smooth(k)):Math.max(D.fretH*Math.abs(Math.sin(Math.PI*(u+.5)))**.6*(1-k*.2)-(k>.85?(k-.85)/.15*D.fretH:0),0)+Math.sin(k*Math.PI)*.3]}}],
+        ev:[{at:tt+.5,x:'…あれ、止まった?',shot:'close',cut:1},{at:tt+1.6,x:'寝てる…? zzz…',shot:'low',cut:1},{at:tt+3.2,x:go===0?'起きた!! …元の場所に戻った':'起きた!! 寝ぼけて転がっていく!!',shake:.6,shot:'close'}]}}},
+    /* ===== ギャグ枠 ===== */
+    // 宇宙へ打ち上がって、ヒュ〜と落ちてくる
+    rocket:{w:1.3,once:1,run(p,ph,tt){const a=ph,np=Math.floor(R0()*n),b=toward(p,np,ph)+(R0()<.5?TAU:0),H=26;
+      return {np,b,dur:5.2,segs:[
+        {a:tt,b:tt+.5,f:k=>[a,D.seat,0,1,true,1-Math.sin(k*Math.PI)*.55]},
+        {a:tt+.5,b:tt+1.6,f:k=>[a,D.seat,H*(1-(1-k)**2),1,true,1+.6*(1-k)]},
+        {a:tt+1.6,b:tt+3.1,f:k=>[a,D.seat,H,1,false]},
+        {a:tt+3.1,b:tt+4.3,f:k=>[lerp(a,b,k),D.seat,H*(1-k*k),1,true,1+.5*k]},
+        {a:tt+4.3,b:tt+5.2,f:k=>[b,D.seat,Math.abs(Math.sin(k*Math.PI*2))*.8*(1-k),1,true,k<.12?.4+k*5:1]}],
+        ev:[{at:tt,x:'力をためて…',shot:'low',cut:1},{at:tt+.5,x:'宇宙へ!?!?',shake:.6,snd:[300,1400,1,'sawtooth',.05]},{at:tt+1.7,x:'……',shot:'wide',cut:1},{at:tt+2.6,x:'……帰ってこない',shot:'top',cut:1},{at:tt+3.1,x:'ヒュ〜〜〜',snd:[2200,300,1.2,'sine',.07]},{at:tt+4.3,x:'帰ってきた!!',shake:.9,shot:'close',cut:1}]}}},
+    // 巨大化して、ポケットに入りきらない
+    giant:{w:1.3,once:1,run(p,ph,tt){const a=ph,st=R0()<.5?1:-1,np=((p+st)%n+n)%n,b=a+st*seg,G=4.5;
+      return {np,b,dur:4,segs:[
+        {a:tt,b:tt+.8,f:k=>[a,D.seat,0,1+(G-1)*smooth(k)+Math.sin(k*30)*.1*(1-k)]},
+        {a:tt+.8,b:tt+2.6,f:k=>[a+Math.sin(k*10)*seg*.15,D.seat,0,G+Math.sin(k*14)*.12]},
+        {a:tt+2.6,b:tt+3.1,f:k=>[a,D.seat,0,lerp(G,.6,smooth(k))]},
+        {a:tt+3.1,b:tt+4,f:k=>[lerp(a,b,smooth(k)),D.seat,Math.sin(k*Math.PI)*.5,.6+.4*smooth(k)]}],
+        ev:[{at:tt,x:'……でかっ!!',snd:[120,500,.8,'triangle',.12],shot:'close',cut:1},{at:tt+1.2,x:'入りきらない!!',shake:.4,shot:'wide',cut:1},{at:tt+2.6,x:'シュルルル…',snd:[900,200,.5,'sine',.08],shot:'close',cut:1}]}}},
+    // 分身して3つのポケットへ。本物はどれ?
+    clone:{w:1.3,once:1,run(p,ph,tt){const a=ph,dd=[-(2+Math.floor(R0()*2)),(R0()<.5?1:-1)*(R0()<.5?0:1),2+Math.floor(R0()*2)].map(x=>x===0?0:x),real=Math.floor(R0()*3);
+      const pos=dd.map(d=>a+d*seg),b=pos[real],np=((p+dd[real])%n+n)%n;
+      const path=(j,k)=>[lerp(a,pos[j],smooth(k)),D.seat,Math.sin(k*Math.PI)*(.6+Math.abs(dd[j])*.2)];
+      const others=[0,1,2].filter(j=>j!==real);
+      return {np,b,dur:4.6,segs:[
+        {a:tt,b:tt+.6,f:k=>[a,D.seat,Math.abs(Math.sin(k*Math.PI*3))*.2],c:k=>others.map(j=>[a+Math.sin(k*20)*.05*(j+1),D.seat,Math.abs(Math.sin(k*Math.PI*3))*.2,k>.3])},
+        {a:tt+.6,b:tt+1.6,f:k=>path(real,k),c:k=>others.map(j=>path(j,k))},
+        {a:tt+1.6,b:tt+3.6,f:k=>[b+Math.sin(k*12)*.03,D.seat,0],c:k=>others.map(j=>[pos[j]+Math.sin(k*12+j)*.03,D.seat,0,k<.8||Math.floor(k*30)%2===0])},
+        {a:tt+3.6,b:tt+4.6,f:jiggle(b,1,holdEnv)}],
+        ev:[{at:tt+.2,x:'分身の術!?',snd:[400,1600,.3,'square',.04],shake:.3,shot:'top',cut:1},{at:tt+1.7,x:'本物はどれだ…',shot:'top'},{at:tt+3.2,x:'ドロン!',snd:[1600,300,.25,'square',.04]},{at:tt+3.7,shot:'close',cut:1}]}}},
+    // 消えて、別のポケットにワープ
+    warp:{w:1.3,run(p,ph,tt){const a=ph,np=Math.floor(R0()*n),b=toward(p,np,ph);
+      return {np,b,dur:3,segs:[
+        {a:tt,b:tt+.5,f:k=>[a,D.seat,0,1-k*.9,true]},
+        {a:tt+.5,b:tt+1.9,f:k=>[a,D.seat,0,.1,false]},
+        {a:tt+1.9,b:tt+2.4,f:k=>[b,D.seat,(1-k)*.6,.1+.9*smooth(k)+Math.sin(k*Math.PI)*.3,true]},
+        {a:tt+2.4,b:tt+3,f:jiggle(b,.6,holdEnv)}],
+        ev:[{at:tt,x:'……消えた!?',snd:[900,120,.45,'sine',.1],shot:'close',cut:1},{at:tt+.9,x:'どこ行った!?',shot:'top',cut:1},{at:tt+1.9,x:'ワープ!!',snd:[200,1500,.3,'sine',.1],shake:.4,shot:'close',cut:1}]}}},
+    // 高く跳んで、ぺしゃんこに着地
+    pancake:{w:1.3,run(p,ph,tt){const a=ph,d=1+Math.floor(R0()*3),st=R0()<.5?1:-1,b=a+st*d*seg,np=((p+st*d)%n+n)%n;
+      return {np,b,dur:3.4,segs:[
+        {a:tt,b:tt+1.1,f:k=>[lerp(a,b,k),D.seat,Math.sin(k*Math.PI)*3,1,true,1+Math.sin(k*Math.PI)*.4]},
+        {a:tt+1.1,b:tt+2.4,f:k=>[b,D.seat,0,1,true,.22]},
+        {a:tt+2.4,b:tt+3.4,f:k=>[b,D.seat,Math.abs(Math.sin(k*Math.PI*2))*.35*(1-k),1,true,1+Math.sin(k*20)*.4*(1-k)]}],
+        ev:[{at:tt,x:'高〜〜く跳んで…',shot:'low',cut:1},{at:tt+1.1,x:'ぺしゃんこ!?',shake:.8,snd:[180,60,.3,'triangle',.18],shot:'close',cut:1},{at:tt+2.4,x:'ボヨヨ〜ン',snd:[200,700,.6,'sine',.1]}]}}},
+    // 名前を見た瞬間、全力で逃げる
+    panic:{w:1.3,run(p,ph,tt){const st=R0()<.5?1:-1,a=ph,d=4+Math.floor(R0()*4),b=a-st*d*seg,np=((p-st*d)%n+n)%n,peek=a+st*.35*seg;
+      return {np,b,dur:3.6,segs:[
+        {a:tt,b:tt+1.2,f:k=>[lerp(a,peek,smooth(k)),D.seat,0]},
+        {a:tt+1.2,b:tt+1.6,f:k=>[peek,D.seat,Math.abs(Math.sin(k*Math.PI*4))*.25]},
+        {a:tt+1.6,b:tt+3.6,f:k=>{const x=lerp(peek,b,1-(1-k)**2);return [x,D.seat+Math.sin(k*40)*.08,Math.abs(Math.sin(k*Math.PI*d*1.5))*.3*(1-k)]}}],
+        ev:[{at:tt,x:`${A[p].n}さんのところへ…`,shot:'close',cut:1},{at:tt+1.2,x:'!!',shake:.3},{at:tt+1.6,x:'全力で逃げた!!',snd:[800,1600,.2,'square',.04],shot:'low',cut:1},{at:tt+2.6,x:'……イヤだったらしい',shot:'close'}]}}},
+    // カエル跳び
+    frog:{w:1.2,run(p,ph,tt){const m=5+Math.floor(R0()*4),st=R0()<.5?1:-1,sg=[],evs=[{at:tt,x:'ピョコ、ピョコ…カエル跳び!?',shot:'low',cut:1}];let a=ph,t1=tt;
+      for(let j=0;j<m;j++){const aa=a,bb=a+st*seg;sg.push({a:t1,b:t1+.42,f:k=>k<.2?[aa,D.seat,0,1,true,1-k*2.5]:[lerp(aa,bb,smooth((k-.2)/.8)),D.seat,Math.sin((k-.2)/.8*Math.PI)*.9,1,true,1+Math.sin((k-.2)/.8*Math.PI)*.35]});
+        evs.push({at:t1+.08,snd:[300,700,.12,'sine',.05]});a=bb;t1+=.42}
+      evs.push({at:t1-.3,x:'ケロッ',shot:'close'});
+      return {np:((p+st*m)%n+n)%n,b:a,dur:t1-tt,segs:sg,ev:evs}}},
+    // ドリフト
+    drift:{w:1.2,run(p,ph,tt){const a=ph,np=Math.floor(R0()*n),b=toward(p,np,ph)-TAU,dur=3.6;
+      return {np,b,dur,segs:[
+        {a:tt,b:tt+.4,f:k=>[a,lerp(D.seat,4.9,smooth(k)),Math.sin(k*Math.PI)*.5]},
+        {a:tt+.4,b:tt+3,f:k=>[lerp(a,b+.4,k*(2-k)),4.9+Math.sin(k*50)*.06,0]},
+        {a:tt+3,b:tt+dur,f:k=>[lerp(b+.4,b,smooth(k)),lerp(4.9,D.seat,smooth(k)),Math.sin(k*Math.PI)*.4]}],
+        ev:[{at:tt,x:'ドリフト!!',snd:[700,300,1.8,'sawtooth',.03],shake:.4,shot:'chase',cut:1},{at:tt+1.8,x:'キキーーッ',shot:'top',cut:1},{at:tt+3,shot:'close',cut:1}]}}},
+    // 千鳥足
+    drunk:{w:1.2,run(p,ph,tt){const st=R0()<.5?1:-1,d=2+Math.floor(R0()*4),a=ph,b=a+st*d*seg,np=((p+st*d)%n+n)%n,dur=3.6;
+      return {np,b,dur,segs:[{a:tt,b:tt+dur,f:k=>{const x=lerp(a,b,smooth(k))+Math.sin(k*17)*seg*.35*Math.sin(k*Math.PI);return [x,D.seat+Math.sin(k*11)*.22*Math.sin(k*Math.PI),D.fretH*Math.abs(Math.sin(Math.PI*(x-a)/seg))**.6]}}],
+        ev:[{at:tt,x:'ヒック…',shot:'close',cut:1},{at:tt+1.4,x:'千鳥足になってる…',shot:'low',cut:1},{at:tt+2.8,x:'……ウィ〜',shot:'close'}]}}},
+    // ポケットの中でぐるぐる回って目を回す
+    dizzy:{w:1.2,run(p,ph,tt){const a=ph,sp=rr(14,20);
+      return {np:p,b:a,dur:2.6,segs:[{a:tt,b:tt+2.6,f:k=>{const h=k*2.6,env=Math.sin(k*Math.PI);return [a+seg*.2*Math.sin(h*sp)*env,D.seat+.22*Math.cos(h*sp)*env-.22*env*0,Math.abs(Math.sin(h*sp*.5))*.06*env]}}],
+        ev:[{at:tt,x:'ぐるぐるぐる…',shot:'top',cut:1},{at:tt+1.4,x:'目が回ってる〜',shot:'close'}]}}},
+    relaunch:{w:1.6,once:1,run(p,ph,tt){let np=Math.floor(R0()*n);if(np===p)np=(p+1+Math.floor(R0()*(n-1)))%n;
+      const turns=rr(1,2.6),b=toward(p,np,ph)-TAU*Math.round(turns),a=ph,DUR=3.2+turns*1.1;
+      return {np,b,dur:DUR,segs:[{a:tt,b:tt+DUR,f:k=>{const q2=lerp(a,b,1-(1-k)**2.2);
+        if(k<.1){const q=k/.1;return [q2,lerp(D.seat,D.rail,smooth(q)),Math.sin(q*Math.PI)*1.1]}
+        if(k<.7)return [q2,D.rail,0];
+        const q=(k-.7)/.3;return [q2,lerp(D.rail,D.seat,smooth(q)),Math.abs(Math.sin(q*22))*.45*(1-q)]}}],
+        ev:[{at:tt,x:'あっ!? 飛び出した!!',shake:.6,shot:'low',cut:1},{at:tt+.7,x:pick(['もう一周〜〜っ!!','まだ回るの!?','ふりだしに戻る〜!!']),shot:'chase',cut:1},{at:tt+DUR*.45,shot:pick(['top','chase']),cut:1},{at:tt+DUR*.68,shot:'low',cut:1,x:'今度こそ…!?'},{at:tt+DUR-.25,shot:'close',shake:.25}]}}}
+  };
+  const teases=n<2?0:(R0()<.2?4:3);let used={},prev='';
+  let p=t,ph=phiS,tt=Tb,from=[];
+  for(let i=0;i<teases;i++){
+    const nm=A[p].n,hd=rr(.8,1.5);
+    from.push(nm);
+    segs.push({a:tt,b:tt+hd,f:jiggle(ph,hd,holdEnv)});ev.push({at:tt+.15,x:HOLD[i](nm),shot:pick(['close','close','low'])});tt+=hd;
+    const keys=Object.keys(PAT).filter(k=>k!==prev&&!(PAT[k].once&&used[k])&&!((k==='pinball'||k==='tightrope'||k==='leap')&&n<4));
+    let tot=keys.reduce((s,k)=>s+PAT[k].w,0),r=R0()*tot,key=keys[0];
+    for(const k of keys){r-=PAT[k].w;if(r<=0){key=k;break}}
+    used[key]=1;prev=key;
+    const res=PAT[key].run(p,ph,tt,i);
+    segs.push(...res.segs);ev.push(...res.ev);
+    if(i===2&&teases===4)ev.push({at:tt+res.dur+.05,x:'まさかの延長戦!?'});
+    tt+=res.dur;p=res.np;ph=res.b;
+  }
+  segs.push({a:tt,b:tt+4,f:jiggle(ph,4,k=>Math.min(1,k*6)*(1-k)**1.8)});
+  ev.sort((x,y)=>x.at-y.at);
+  const END=tt+.9,FIN=tt+4,T=FIN+1,Aw=2.2*T/2,winIdx=p;
+  ballOn=true;let lastK=null,lastLift=0,done=false,li=0,nextBeat=Tb-2.5,t0=performance.now();
+  await new Promise(res=>{
+    spinFn=now=>{
+      const e=(now-t0)/1000;
+      w=e<T?w0+Aw*(1-(1-e/T)**2):w0+Aw;
+      if(e<Tb){const k=e/Tb;phi=lerp(phi0,phiS,ease3(k));ballS=1;ballVis=true;ballSq=1;clones=[];
+        if(k<kd){ballR=D.rail;ballLift=0}
+        else{const q=(k-kd)/(1-kd);ballR=lerp(D.rail,D.seat,smooth(q));ballLift=Math.abs(Math.sin(q*26))*.45*(1-q)}
+        for(const h of hits){const d=(k-h)*Tb;if(d>0&&d<.45){const s2=Math.sin(d/.45*Math.PI);ballLift+=s2*.8;ballR=Math.min(D.rail,ballR+s2*.3)}}}
+      else{const sg=segs.find(z=>e<z.b)||segs[segs.length-1],kk2=clamp((e-sg.a)/(sg.b-sg.a),0,1);[phi,ballR,ballLift,ballS=1,ballVis=true,ballSq=1]=sg.f(kk2);clones=sg.c?sg.c(kk2):[]}
+      const rel=((phi%TAU)+TAU)%TAU,kk=Math.floor(rel/seg);
+      if(kk!==lastK){if(lastK!==null&&ballR<4.4)click(.06);lastK=kk}
+      if(ballR<4.4&&lastLift>.015&&ballLift<=.015)click(.035);lastLift=ballLift;
+      while(li<ev.length&&e>ev[li].at){const v=ev[li];if(v.shot)setShot(v.shot,v.cut);if(v.x)say(v.x);if(v.shake)shake=Math.max(shake,v.shake);if(v.clink)tone(2600,.09,'triangle',.08);if(v.snd)sweep(...v.snd);if(v.beat){tone(90,.12,'sine',.35);tone(1400,.03,'square',.03)}li++}
+      if(e>nextBeat&&e<END-.2){thump();nextBeat+=Math.max(.36,.75-(e-(Tb-2.5))*.03)}
+      if(e>=END&&!done){done=true;res()}
+      if(e>=FIN)spinFn=null;
+    };
+  });
+  const win=A[winIdx];
+  const saved=[...new Set(from)].filter(x=>x!==win.n);
+  say(saved.length?`${saved.join('さん、')}さん、命拾い。ウィナーは… ${win.n}さんです!!`:`ウィナー、${win.n}さん。おめでとうございます。`);
+  $('winName').textContent=win.n+'さん';$('win').classList.add('on');
+  [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.08,i*.12));
+  chips();
+  await wait(2400);
+  scene3.classList.remove('cine');setShot('wide');document.body.classList.remove('playing');
+  busy=false;$('go').disabled=false;$('again').focus({preventScroll:true});
+  await wait(900);if(!busy){ballOn=false;ballS=1;ballSq=1;ballVis=true;clones=[]}
+}
+
+/* ============ 7. 画面の部品 ============ */
+function renderNames(){
+  const N=S.names.length;
+  $('names').innerHTML=S.names.map((n,i)=>`<div class="row"><span class="${N%2&&i===N-1?'g':i%2?'k':'r'}"></span><input id="nm${i}" maxlength="12" autocomplete="off" enterkeyhint="${i<N-1?'next':'done'}" placeholder="${ph(i)}" aria-label="${i+1}人目の名前"><button type="button" class="rm" data-i="${i}" aria-label="${i+1}人目を削除" ${N<=MIN?'disabled':''}>×</button></div>`).join('');
+  S.names.forEach((n,i)=>$('nm'+i).value=n);
+  $('count').textContent=N+'名';$('add').disabled=N>=MAX;
+}
+const fx=$('fx'),fc=fx.getContext('2d');let parts=[];
+function chips(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  fx.width=innerWidth;fx.height=innerHeight;const C=['#9e1620','#111111','#b8975a','#efe8da','#efe8da'];
+  parts=Array.from({length:120},()=>({x:Math.random()*innerWidth,y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,c:pick(C),s:8+Math.random()*8,a:Math.random()*6,l:0}));
+  const f=()=>{fc.clearRect(0,0,fx.width,fx.height);parts.forEach(p=>{p.vy+=.12;p.x+=p.vx;p.y+=p.vy;p.a+=.15;p.l++;
+    fc.save();fc.translate(p.x,p.y);fc.scale(Math.cos(p.a),1);fc.beginPath();fc.arc(0,0,p.s,0,TAU);fc.fillStyle=p.c;fc.fill();
+    fc.setLineDash([p.s*.4,p.s*.4]);fc.lineWidth=p.s*.25;fc.strokeStyle='#fff';fc.beginPath();fc.arc(0,0,p.s*.8,0,TAU);fc.stroke();fc.restore()});
+    parts=parts.filter(p=>p.y<fx.height+30&&p.l<260);if(parts.length)requestAnimationFrame(f);else fc.clearRect(0,0,fx.width,fx.height)};
+  f();
+}
+
+$('go').addEventListener('click',spin);
+$('names').addEventListener('input',e=>{const i=+e.target.id.slice(2);S.names[i]=e.target.value;if(!busy&&renderer)rebuildRotor();save()});
+// Enter で次の欄へ（最後の欄ならスタート）
+$('names').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const i=+e.target.id.slice(2);i<S.names.length-1?$('nm'+(i+1)).focus():$('go').focus()});
+// 改行・カンマ区切りで貼り付けると、まとめて振り分け
+$('names').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text')||'',parts=t.split(/[\n,、，\t]+/).map(x=>x.trim()).filter(Boolean);
+  if(parts.length<2)return;e.preventDefault();let i=+e.target.id.slice(2);for(const x of parts){if(i>=MAX)break;S.names[i]=x.slice(0,12);i++}renderNames();if(!busy&&renderer)rebuildRotor();save()});
+const changed=()=>{renderNames();if(renderer)rebuildRotor();save()};
+$('add').addEventListener('click',()=>{if(busy||S.names.length>=MAX)return;S.names.push('');changed();const el=$('nm'+(S.names.length-1));el.focus();el.scrollIntoView({block:'nearest'})});
+$('names').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b||busy||S.names.length<=MIN)return;const i=+b.dataset.i;S.names.splice(i,1);changed();$('nm'+Math.min(i,S.names.length-1)).focus()});
+$('clear').addEventListener('click',()=>{if(busy)return;S.names=Array(S.names.length).fill('');renderNames();rebuildRotor();save();$('nm0').focus()});
+$('again').addEventListener('click',spin);
+$('close').addEventListener('click',()=>{$('win').classList.remove('on');$('nm0').focus({preventScroll:true})});
+
+function start(d){
+  if(!d||!d.names){try{d=JSON.parse(localStorage.getItem('casinoroulette')||'null')}catch(e){d=null}}
+  if(d&&Array.isArray(d.names)&&d.names.length>=MIN&&d.names.length<=MAX)S={...S,...d};
+  S.out=[];
+  renderNames();
+  if(T3){try{assemble();requestAnimationFrame(frame);document.fonts?.ready.then(()=>rebuildRotor())}catch(e){$('err').style.display='grid'}}
+  window.claude?.hot?.snapshot(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
